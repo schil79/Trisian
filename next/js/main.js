@@ -213,12 +213,14 @@
   /* ---------- loops: the three truth scenes and how we take it from here ----------
      Each loop starts at 60% in view, runs one cycle (adds .play, waits the cycle length, adds it again), pauses when it leaves the screen,
      on keyboard focus inside it, and on its pause button (WCAG 2.2.2). Under reduced motion nothing loops: the static end frame shows. */
-  const CYCLE = { 'a-clean-start': 4800, 'same-foundation': 4200, 'zero-markup': 4400, how: 5000 };
-  const loops = reduce ? [] : $$('[data-loop]').map(el => ({ el, ms: CYCLE[el.dataset.scene] || 5000, seen: false, vis: false, hold: false, focus: false, running: false, t: 0, start: 0, left: 0 }));
-  const cycle = l => { l.el.classList.remove('play'); void l.el.getBoundingClientRect(); l.el.classList.add('play'); l.left = l.ms; l.start = performance.now(); arm(l); };
-  const arm = l => { clearTimeout(l.t); l.t = setTimeout(() => { if (l.running) cycle(l); }, l.left); };
+  const CYCLE = { 'a-clean-start': 5000, 'same-foundation': 4200, 'zero-markup': 4400, meeting: 8000, how: 5000 };
+  const loops = reduce ? [] : $$('[data-loop]').map(el => ({ el, ms: CYCLE[el.dataset.scene] || 5000, seen: false, vis: false, hold: false, focus: false, hover: false, running: false, count: 0, t: 0, start: 0, left: 0 }));
+  const MAX_CYCLES = 6;   // each loop stops after six cycles and rests on its final frame (v7 6.2)
+  const cycle = l => { l.el.classList.remove('play', 'is-rest'); void l.el.getBoundingClientRect(); l.el.classList.add('play'); l.count++; l.left = l.ms; l.start = performance.now(); arm(l); };
+  const arm = l => { clearTimeout(l.t); l.t = setTimeout(() => { if (!l.running) return; if (l.count >= MAX_CYCLES) { l.el.classList.add('is-rest'); l.running = false; l.done = true; } else cycle(l); }, l.left); };
   const sync = l => {
-    const want = l.seen && l.vis && !l.hold && !l.focus;
+    if (l.done) return;
+    const want = l.seen && l.vis && !l.hold && !l.focus && !l.hover;
     if (want && !l.running) { l.running = true; l.el.classList.remove('is-paused'); if (!l.el.classList.contains('play')) cycle(l); else { l.start = performance.now(); arm(l); } }
     else if (!want && l.running) { l.running = false; clearTimeout(l.t); l.left = Math.max(0, l.left - (performance.now() - l.start)); l.el.classList.add('is-paused'); }
   };
@@ -229,10 +231,13 @@
     if (pb) pb.addEventListener('click', () => { l.hold = !l.hold; pb.setAttribute('aria-pressed', l.hold); sync(l); });
     l.el.addEventListener('focusin', e => { if (e.target.matches && e.target.matches(':focus-visible') && !e.target.closest('.pause-btn')) { l.focus = true; sync(l); } });
     l.el.addEventListener('focusout', () => { l.focus = false; sync(l); });
+    l.el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { l.hover = true; sync(l); } });
+    l.el.addEventListener('pointerleave', () => { l.hover = false; sync(l); });
   });
 
   /* ---------- the meeting comparison and one partner: timed once on entry, replay on click ---------- */
   $$('[data-replay]').forEach(b => b.addEventListener('click', () => { const t = $(b.dataset.replay); if (t) playScene(t); }));
+  const art = $('#sc-one-partner'); if (art && !reduce) art.addEventListener('click', e => { if (!e.target.closest('.replay-sr')) playScene(art); });
 
   /* ---------- one loop for everything tied to scroll ---------- */
   const navWrap = $('#navWrap'), parallax = $$('[data-parallax]'), pimgs = $$('[data-parallax-img]');
@@ -263,39 +268,13 @@
   addEventListener('resize', queue);
   frame();
 
-  /* ---------- the orphan rule (v6 7.4): never leave one or two words alone on the last line ----------
-     css/motion.css sets text-wrap: pretty, which only avoids a single-word last line. This script measures each text paragraph and list
-     item and, only where the last line holds fewer than three words, puts the last three words in a no-wrap span so they wrap together.
-     It works on the last text node, so a paragraph that ends in bold text is covered too. Never headings. It runs on load, after fonts
-     load and when the width changes (spans from the last pass are unwrapped first). */
-  const orphanSel = 'main p, main li, footer p, footer address';
-  const unbind = () => $$('.nb').forEach(sp => { sp.replaceWith(document.createTextNode(sp.textContent)); });
-  const bindLast = () => {
-    unbind();
-    document.body.normalize();
-    $$(orphanSel).forEach(el => {
-      if (el.closest('.scatter,.dap-chips,.cert,.nav-links,.scene-card,.hs-node')) return;
-      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, last = null;
-      while ((n = w.nextNode())) if (n.data.trim()) last = n;
-      if (!last) return;
-      const m = /(\S+\s+\S+\s+\S+)(\s*)$/.exec(last.data);
-      if (!m) return;
-      // the tops of the last three words: if they are not all on one line, the last line is short
-      const re = /\S+/g, base = m.index, words = []; let x;
-      while ((x = re.exec(m[1]))) words.push([base + x.index, base + x.index + x[0].length]);
-      const tops = words.map(([a, b]) => { const r = document.createRange(); r.setStart(last, a); r.setEnd(last, b); const q = r.getClientRects()[0]; return q ? Math.round(q.top) : 0; });
-      if (tops[0] === tops[2] || !tops[2]) return;
-      const span = document.createElement('span'); span.className = 'nb'; span.textContent = m[1];
-      const tail = last.data.slice(m.index + m[1].length);
-      last.data = last.data.slice(0, m.index);
-      last.parentNode.insertBefore(span, last.nextSibling);
-      if (tail) span.parentNode.insertBefore(document.createTextNode(tail), span.nextSibling);
+  /* ---------- the orphan rule (v7 11.2) ----------
+     css/motion.css sets text-wrap: pretty on body text and balance on headings. Only a browser without text-wrap: pretty gets this
+     fallback: bind the last two words of a text-only paragraph so the last line is never a single word. Never inside cards, never headings. */
+  if (!(window.CSS && CSS.supports && CSS.supports('text-wrap', 'pretty'))) {
+    $$('main p, main li, footer p').forEach(el => {
+      if (el.children.length || el.closest('.box,.tile,.seat,.stair-card,.person,.hs,.scatter,.cert')) return;
+      el.innerHTML = el.innerHTML.replace(/(\S+)\s+(\S+)\s*$/, '$1&nbsp;$2');
     });
-  };
-  let ot; const later = ms => { clearTimeout(ot); ot = setTimeout(bindLast, ms); };
-  bindLast();
-  // the fonts load after this script runs, so measure again once they have, and once the page has fully loaded
-  if (document.fonts) { document.fonts.addEventListener('loadingdone', () => later(60)); if (document.fonts.ready) document.fonts.ready.then(() => later(60)); }
-  addEventListener('load', () => later(60));
-  let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; later(150); });
+  }
 })();

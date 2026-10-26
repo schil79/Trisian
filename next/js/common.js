@@ -89,8 +89,46 @@
         form.classList.remove('is-sending');
         msg.textContent = 'Thanks. We will be in touch.';   // [CONFIRM] confirmation copy is not written yet
         form.reset();
+        const pv = $('#fPrivacy'); if (pv) pv.hidden = true;
         if (sel && map[want]) sel.value = map[want];
       }, 900);
     });
   }
+
+  /* ---------- form: the privacy-request path (v7 7.4) ---------- */
+  const topic = $('#f-topic'), priv = $('#fPrivacy'), stateField = $('#f-state');
+  if (topic && priv) topic.addEventListener('change', () => {
+    const on = topic.value === 'privacy';
+    priv.hidden = !on;
+    if (stateField) stateField.required = on;
+  });
+
+  /* ---------- cookie consent (v7 7.6) ----------
+     Before consent only strictly necessary cookies are set: analytics does not load. The banner never blocks the page. Decline and Accept
+     are equal. A Global Privacy Control signal counts as Decline and shows no banner. "Cookie preferences" in the footer reopens it.
+     The choice is kept in localStorage inside try/catch; if storage fails, the banner asks again next visit.
+     Google Analytics loads only after Accept, and only if a measurement id is set in <meta name="ga-measurement-id">. */
+  const KEY = 'trisian-cookie-choice';
+  const banner = $('#cookie');
+  const read = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+  const write = v => { try { localStorage.setItem(KEY, v); } catch (e) { /* ask again next visit */ } };
+  const loadGA = () => {
+    const meta = $('meta[name="ga-measurement-id"]'), id = meta && meta.content.trim();
+    if (!id || window.__gaLoaded) return;
+    window.__gaLoaded = true;
+    const sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+    document.head.appendChild(sc);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date()); window.gtag('config', id);
+  };
+  const show = () => { if (banner) banner.hidden = false; };
+  const hide = () => { if (banner) banner.hidden = true; };
+  const choose = v => { write(v); hide(); if (v === 'accept') loadGA(); };
+  if (navigator.globalPrivacyControl === true) { hide(); }
+  else {
+    const saved = read();
+    if (saved === 'accept') loadGA(); else if (saved !== 'decline') show();
+  }
+  $$('[data-cookie]').forEach(b => b.addEventListener('click', () => choose(b.dataset.cookie)));
+  $$('[data-cookie-prefs]').forEach(b => b.addEventListener('click', show));
 })();
