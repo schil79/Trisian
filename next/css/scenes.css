@@ -1,9 +1,9 @@
 /* The scenes (Directive v5 section 6, revised by v6 section 5 and v7 section 6). Home page only.
    Default state of every scene is its END frame, so the page is complete with JavaScript off and under reduced motion.
    Reduced motion (prefers-reduced-motion: reduce): every scene shows its static end frame; scene 1 shows two (In use and Fresh).
-   Looping scenes are driven by js/main.js: it adds .play, waits one cycle, adds it again. A loop starts at 60% in view, pauses off-screen,
-   on hover, on keyboard focus and on its pause button, and stops after six cycles, resting on its final frame (.is-rest).
-   There are no visible pause or replay buttons (v7 6.2). A visually hidden "Pause animation" button appears when it receives keyboard focus.
+   The comparison and the three truth scenes play once, as each one scrolls into view, and rest on their final frame (no looping, no fade
+   between cycles). A click or tap on a scene plays it again; a visually hidden "Replay the animation" button does the same for keyboard users.
+   How we take it from here still loops (it is the one cycle on the page) and keeps the hidden pause button, hover and focus pause, and the six-cycle stop.
    No scroll-scrubbed motion anywhere. Everything below animates transform and opacity, plus stroke-dashoffset on drawn lines. No em dashes. */
 
 /* ---- hidden controls: out of sight until a keyboard user reaches them ---- */
@@ -54,7 +54,7 @@
   .js [data-scene="a-clean-start"]:not(.play) .s1-machine,.js [data-scene="a-clean-start"]:not(.play) .s1-master,.js [data-scene="a-clean-start"]:not(.play) .s1-chip{opacity:0}
   .js [data-scene="a-clean-start"]:not(.play) .t-fresh{opacity:0}
   .js [data-scene="a-clean-start"]:not(.play) .t-use{opacity:1}
-  .play .sc-clean.st-live .s1-machine,.play .sc-clean.st-live .s1-chip{animation:cyc 5000ms linear both}
+  .play .sc-clean.st-live .s1-machine,.play .sc-clean.st-live .s1-chip{animation:cyc-in 300ms linear both}
   .play .sc-clean.st-live .t-use{animation:s1-use 5000ms linear both}
   .play .sc-clean.st-live .t-out{animation:s1-out 5000ms linear both}
   .play .sc-clean.st-live .t-fresh{animation:s1-fresh 5000ms linear both}
@@ -62,11 +62,11 @@
   .play .sc-clean.st-live .s1-content{animation:s1-open 260ms var(--ease) both,s1-gone 1ms linear forwards;animation-delay:var(--ap),calc(1700ms + (var(--ap) - 400ms))}
   .play .sc-clean.st-live .s1-dim{animation:s1-dim 1ms linear both,s1-undim 1ms linear forwards;animation-delay:var(--dm),calc(2700ms + (var(--dm) - 1700ms) * .6)}
   .play .sc-clean.st-live .s1-mon{animation:s1-rise 360ms var(--ease) forwards;animation-delay:var(--rs)}
-  @keyframes cyc{0%{opacity:0}4%{opacity:1}92%{opacity:1}100%{opacity:0}}
+  @keyframes cyc-in{from{opacity:0}to{opacity:1}}
   @keyframes s1-use{0%,34%{opacity:1}34.2%,100%{opacity:0}}
   @keyframes s1-out{0%,34%{opacity:0}34.2%,52%{opacity:1}52.2%,100%{opacity:0}}
   @keyframes s1-fresh{0%,52%{opacity:0}52.2%,100%{opacity:1}}
-  @keyframes s1-master{0%,50%{opacity:0;transform:translateY(-22px)}54%{opacity:1;transform:none}56%{transform:translateY(7px)}59%{transform:none}92%{opacity:1}100%{opacity:0}}
+  @keyframes s1-master{0%,50%{opacity:0;transform:translateY(-22px)}54%{opacity:1;transform:none}56%{transform:translateY(7px)}59%,100%{opacity:1;transform:none}}
   @keyframes s1-open{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
   @keyframes s1-gone{from{opacity:1}to{opacity:0}}
   @keyframes s1-dim{from{opacity:0}to{opacity:.88}}
@@ -79,7 +79,6 @@
   .js [data-scene="same-foundation"]:not(.play) .s2-slab,.js [data-scene="same-foundation"]:not(.play) .s2-label{opacity:0}
   .js [data-scene="same-foundation"]:not(.play) .s2-floor{opacity:0}
   .js [data-scene="same-foundation"]:not(.play) .s2-out{stroke-dashoffset:1}
-  .play .sc-exposure .s2-veil{animation:s2-veil 4200ms linear both}
   .play .sc-exposure .s2-out{animation:s2-draw 400ms var(--ease) both}
   .play .sc-exposure .s2-slab{animation:s2-fade 200ms linear 200ms both}
   .play .sc-exposure .s2-floor{animation:s2-floor 220ms var(--ease) both}
@@ -87,7 +86,6 @@
   .play .sc-exposure .s2-floor.big{animation-delay:calc(500ms + var(--i) * 75ms)}
   .play .sc-exposure .s2-label{animation:s2-fade 200ms var(--ease) 1100ms both}
   .play .sc-exposure .s2-trace{animation:s2-trace 500ms var(--ease) 1300ms both}
-  @keyframes s2-veil{0%{opacity:1}5%{opacity:0}90%{opacity:0}100%{opacity:1}}
   @keyframes s2-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
   @keyframes s2-fade{from{opacity:0}to{opacity:1}}
   @keyframes s2-floor{0%{opacity:0;transform:translateY(-16px) scale(.94)}1%{opacity:1}100%{opacity:1;transform:none}}
@@ -95,7 +93,6 @@
 
   /* ======== scene 3 (cycle 4.4s). No digits. ======== */
   .js [data-scene="zero-markup"]:not(.play) .s3-sheet,.js [data-scene="zero-markup"]:not(.play) .s3-chip-in,.js [data-scene="zero-markup"]:not(.play) .bar-b{opacity:0}
-  .play .sc-markup.st-live{animation:xfade3 4400ms linear both}
   .play .sc-markup .s3-a{animation:s3-slide 300ms var(--ease) both}
   .play .sc-markup .s3-a .s3-row{animation:s3-fade 200ms var(--ease) both;animation-delay:calc(300ms + var(--r,0) * 100ms)}
   .play .sc-markup .s3-a .r0{--r:0}.play .sc-markup .s3-a .r1{--r:1}.play .sc-markup .s3-a .r2{--r:2}
@@ -104,7 +101,6 @@
   .play .sc-markup .bar-b{animation:s3-land 60ms linear both}
   .play .sc-markup .bar-b.bar-0{animation-delay:1070ms}.play .sc-markup .bar-b.bar-1{animation-delay:1170ms}.play .sc-markup .bar-b.bar-2{animation-delay:1270ms}
   .play .sc-markup .s3-chip-in{animation:s3-chip 200ms var(--ease) 1400ms both}
-  @keyframes xfade3{0%{opacity:0}4%{opacity:1}91%{opacity:1}100%{opacity:0}}
   @keyframes s3-slide{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
   @keyframes s3-fade{from{opacity:0}to{opacity:1}}
   @keyframes s3-trav{0%{opacity:0;transform:translateY(0)}12%{opacity:1}92%{opacity:1}100%{opacity:0;transform:translateY(var(--dy))}}
@@ -125,9 +121,9 @@
   @keyframes s5-drop{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
 }
 
-/* ===================== scene 4: the meeting comparison (html and css, about 8s, loops) =====================
+/* ===================== scene 4: the meeting comparison (html and css, plays once as it scrolls into view) =====================
    0 to 1.6s the left items drop in, 150ms apart. 1.6 to 2.2s the bridge draws and the dot travels it. 2.2 to 3.6s the right items tick
-   in with their checks. 3.6 to 7.2s hold. 7.2 to 8s the contents cross-fade and the loop restarts. No navy. */
+   in with their checks, then the captions. It rests on its final frame. A click or tap on it plays it again. No navy. */
 .bridge-dot{z-index:2}
 .scatter li{transform:rotate(var(--r))}
 @media (prefers-reduced-motion:no-preference){
@@ -135,14 +131,14 @@
   .js .versus:not(.play) .bridge-line{transform:scaleX(0)}
   .js .versus:not(.play) .bridge-abut,.js .versus:not(.play) .bridge-arrow,.js .versus:not(.play) .bridge-pill{opacity:0}
   .js .versus:not(.play) .ready .ck{transform:scale(.4);opacity:0}
-  .js .versus.play .scatter li{animation:m-left 360ms var(--ease) both,m-out 800ms linear 7200ms both;animation-delay:calc(var(--i) * 150ms + 200ms),0ms}
-  .js .versus.play .bridge-line{animation:m-line 450ms var(--ease) 1600ms both,m-out 800ms linear 7200ms both}
-  .js .versus.play .bridge-abut,.js .versus.play .bridge-arrow{animation:m-fade 250ms var(--ease) 1500ms both,m-out 800ms linear 7200ms both}
-  .js .versus.play .bridge-pill{animation:m-pop 250ms var(--ease) 1400ms both,m-out 800ms linear 7200ms both}
+  .js .versus.play .scatter li{animation:m-left 360ms var(--ease) both;animation-delay:calc(var(--i) * 150ms + 200ms)}
+  .js .versus.play .bridge-line{animation:m-line 450ms var(--ease) 1600ms both}
+  .js .versus.play .bridge-abut,.js .versus.play .bridge-arrow{animation:m-fade 250ms var(--ease) 1500ms both}
+  .js .versus.play .bridge-pill{animation:m-pop 250ms var(--ease) 1400ms both}
   .js .versus.play .bridge-dot{animation:m-dot 550ms cubic-bezier(.45,0,.55,1) 1650ms both}
-  .js .versus.play .ready li{animation:m-fade 300ms var(--ease) both,m-out 800ms linear 7200ms both;animation-delay:calc(2200ms + var(--i) * 450ms),0ms}
+  .js .versus.play .ready li{animation:m-fade 300ms var(--ease) both;animation-delay:calc(2200ms + var(--i) * 450ms)}
   .js .versus.play .ready .ck{animation:m-ck 300ms var(--ease) both;animation-delay:calc(2400ms + var(--i) * 450ms)}
-  .js .versus.play .vs-foot{animation:m-fade 400ms var(--ease) 3400ms both,m-out 800ms linear 7200ms both}
+  .js .versus.play .vs-foot{animation:m-fade 400ms var(--ease) 3400ms both}
   @keyframes m-left{from{opacity:0;transform:translateY(10px) rotate(calc(var(--r) * 3 + 4deg))}to{opacity:1;transform:rotate(var(--r))}}
   @keyframes m-line{from{transform:scaleX(0)}to{transform:none}}
   @keyframes m-fade{from{opacity:0}to{opacity:1}}
@@ -152,7 +148,7 @@
   @keyframes m-dot{0%{opacity:0;transform:translateX(0)}6%{opacity:1}96%{opacity:1}100%{opacity:0;transform:translateX(218px)}}
   @media (max-width:960px){
     .js .versus:not(.play) .bridge-line{transform:scaleY(0)}
-    .js .versus.play .bridge-line{animation-name:m-liney,m-out}
+    .js .versus.play .bridge-line{animation-name:m-liney}
     @keyframes m-liney{from{transform:scaleY(0)}to{transform:none}}
     @keyframes m-dot{0%{opacity:0;transform:translateY(0)}6%{opacity:1}96%{opacity:1}100%{opacity:0;transform:translateY(98px)}}
   }
@@ -199,3 +195,4 @@
     @keyframes hs-dotopv{0%{opacity:0}4%{opacity:1}96%{opacity:1}100%{opacity:0}}
   }
 }
+.scene-card .depth{transition:translate 220ms var(--ease)}

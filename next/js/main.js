@@ -146,8 +146,12 @@
   /* ---------- scenes: play once at 60% in view; scene 1 replays on click or tap; layers lean toward a fine pointer ---------- */
   const scenes = $$('.scene-card[data-scene],.versus[data-scene]').filter(c => !c.hasAttribute('data-loop'));
   const playScene = c => { c.classList.remove('play'); void c.getBoundingClientRect(); c.classList.add('play'); };
+  // each scene plays once, as it scrolls into view and rests on its last frame (no looping). A tall element (the comparison stacks on
+  // a phone) can never be 60% in view, so it triggers at 25%.
   if (reduce || !hasIO) scenes.forEach(c => c.classList.add('play'));
-  else watch(scenes, playScene, 0.6);
+  else scenes.forEach(c => watch([c], playScene, c.getBoundingClientRect().height > innerHeight * 0.85 ? 0.25 : 0.6));
+  // a click or tap on a scene plays it again (the hidden replay button does the same for keyboard users)
+  if (!reduce) scenes.filter(c => c.hasAttribute('data-once')).forEach(c => c.addEventListener('click', e => { if (c.classList.contains('play') && !e.target.closest('.s3-row')) playScene(c); }));
   if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
     let cur = null, raf = 0, lx = 0, ly = 0;
     const lean = () => { raf = 0; if (cur) { cur.style.setProperty('--lx', lx.toFixed(3)); cur.style.setProperty('--ly', ly.toFixed(3)); } };
@@ -179,7 +183,8 @@
   });
 
   /* ---------- depth roots: the nearest [data-scene] or section of every .depth layer. --p is written on the root, once per frame. ---------- */
-  const depthRoots = [...new Set($$('.depth').map(d => d.closest('[data-scene],section') || d.parentElement))];
+  // scenes that play once do not drift with the scroll while they animate; only the footer wordmark and unscripted layers do
+  const depthRoots = [...new Set($$('.depth').filter(d => !d.closest('[data-once]')).map(d => d.closest('[data-scene],section') || d.parentElement))];
   const liveRoots = new Set();
   if (depthRoots.length && hasIO && !reduce) {
     const dio = new IntersectionObserver(es => es.forEach(en => {
