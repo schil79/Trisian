@@ -1,94 +1,96 @@
-/* How we take it from here. Rebuilt to match the Framer home section, in the new palette.
-   Ink stage, white headline with a lilac italic accent, pale body, four step cards.
-   Fills stay white, pale or ink. Lilac is italic text only. No mint anywhere.
-   Motion (js/how.js adds .is-in): headline rises, a pale rail draws across the four steps, each node lights
-   as the line reaches it and its card rises with it, then the icon settles with a short float (under 5s, no loop).
-   Under prefers-reduced-motion everything shows its final state. */
+/* How we take it from here. Timeline layout in the new palette.
+   Centered plum headline and subhead, four isometric icons sitting on numbered circles joined by one line.
+   Plum #4C205F carries the line, circles and headline. Pale #D1CFFF is the resting track and rings,
+   lavender #978FFF only appears as the glow when a circle lights. Graphik. No green.
+   Motion (js/how.js adds .is-in): the line draws, each circle lights as the line reaches it, its icon rises and
+   settles with a short float (under 5s, no loop), its text fades up. Reduced motion shows the final state.
+   Desktop (1024px and up): horizontal line. Below: a vertical timeline down the left, one step per row. */
 
 .hw{
-  --plum:#4C205F;--lav:#978FFF;--ink2:#252328;--pale:#D1CFFF;--lilac:#C18FFF;
+  --plum:#4C205F;--lav:#978FFF;--pale:#D1CFFF;--ink2:#252328;
   --hw-ease:cubic-bezier(.2,.7,.2,1);
-  padding:12px;background:#fff;font-family:Graphik,system-ui,sans-serif
+  --art:clamp(132px,11vw,168px);--gap:28px;--node:44px;
+  background:var(--grey-1,#F4F4F4);padding-block:var(--pad,120px);font-family:Graphik,system-ui,sans-serif;color:var(--ink2)
 }
-.hw-stage{position:relative;overflow:clip;background:var(--ink2);border-radius:40px;padding:120px 48px;color:#fff}
-/* a soft plum bloom behind the headline so the stage is not a flat slab */
-.hw-stage::before{content:"";position:absolute;inset:-20% 30% auto -10%;height:70%;background:radial-gradient(closest-side,rgba(76,32,95,.55),rgba(76,32,95,0));pointer-events:none}
-.hw-content{position:relative;width:80%;margin-inline:auto;display:flex;flex-direction:column;gap:64px}
+.hw-head{max-width:58rem;margin:0 auto 72px;text-align:center}
+.hw-h{font-size:clamp(36px,5vw,72px);line-height:1.04;font-weight:700;letter-spacing:-.035em;color:var(--plum);text-wrap:balance}
+.hw-sub{margin-top:22px;font-size:clamp(17px,1.5vw,21px);line-height:1.55;color:var(--ink2);text-wrap:balance}
 
-.hw-head{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:end}
-.hw-h{font-weight:700;font-size:64px;line-height:1.06;letter-spacing:-.03em;color:#fff;text-wrap:balance}
-.hw-l1,.hw-l2{display:inline-block}
-.hw-l1{white-space:pre}
-.hw-l2{font-style:italic;font-weight:400;color:var(--lilac);padding-right:.06em}
-.hw-sub{font-size:18px;line-height:1.65;color:rgba(255,255,255,.72);text-wrap:pretty;max-width:34em}
-
-.hw-flow{display:flex;flex-direction:column;gap:28px}
-.hw-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-
-/* the rail: four nodes centred over the four cards, a line between the first and last */
-.hw-rail{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;height:16px;align-items:center;justify-items:center}
-.hw-track,.hw-fill{position:absolute;top:50%;height:1.5px;margin-top:-.75px;left:calc((100% - 48px) / 8);right:calc((100% - 48px) / 8)}
-.hw-track{background:rgba(209,207,255,.18)}
-.hw-fill{background:var(--pale);transform-origin:left}
-.hw-rail b{position:relative;z-index:1;width:14px;height:14px;border-radius:50%;background:var(--pale);box-shadow:0 0 0 5px rgba(209,207,255,.12)}
-
-.hw-card{position:relative;display:flex;flex-direction:column;gap:18px;padding:12px 12px 28px;border-radius:32px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:border-color .3s,background-color .3s,transform .4s var(--hw-ease)}
-.hw-art{position:relative;width:100%;aspect-ratio:1;border-radius:24px;display:grid;place-items:center;overflow:visible}
+.hw-steps{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.hw-step{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.hw-art{width:var(--art);height:var(--art);margin-bottom:var(--gap);display:grid;place-items:center}
 .hw-art picture{display:block;width:100%;height:100%}
 .hw-art img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .4s var(--hw-ease)}
-.hw-text{display:flex;flex-direction:column;gap:10px;padding:0 12px}
-.hw-num{font-size:15px;line-height:1.5;font-weight:600;color:var(--lilac);font-variant-numeric:tabular-nums}
-.hw-title{font-size:32px;line-height:1.2;font-weight:600;letter-spacing:-.015em;color:#fff}
-.hw-body{font-size:15px;line-height:1.6;color:rgba(255,255,255,.72);text-wrap:pretty}
+
+/* the line: from the first circle's centre to the last, behind the circles */
+.hw-track,.hw-fill{position:absolute;z-index:0;height:2px;margin-top:-1px;top:calc(var(--art) + var(--gap) + var(--node) / 2);left:calc((100% - 96px) / 8);right:calc((100% - 96px) / 8)}
+.hw-track{background:var(--pale)}
+.hw-fill{background:var(--plum);transform-origin:left}
+
+.hw-node{position:relative;z-index:1;display:grid;place-items:center;width:var(--node);height:var(--node);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--pale);flex:none}
+.hw-node::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--plum)}
+.hw-node b{position:relative;font-size:17px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+
+.hw-text{margin-top:26px;max-width:22em}
+.hw-title{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--ink2);transition:color .2s}
+.hw-text p{margin-top:10px;font-size:18px;line-height:1.55;color:var(--ink2);text-wrap:pretty}
 
 @media (hover:hover) and (pointer:fine){
-  .hw-card:hover{border-color:rgba(209,207,255,.35);background:rgba(255,255,255,.07);transform:translateY(-4px)}
-  .hw-card:hover .hw-art img{transform:translateY(-6px) scale(1.03)}
+  .hw-step:hover .hw-art img{transform:translateY(-8px) scale(1.04)}
+  .hw-step:hover .hw-title{color:var(--plum)}
 }
 
-/* tablet */
-@media (max-width:1199px){
-  .hw-stage{padding:96px 32px}
-  .hw-content{width:100%}
-  .hw-head{grid-template-columns:1fr;gap:24px}
-  .hw-h{font-size:46px}
-  .hw-sub{font-size:17px;max-width:none}
-  .hw-title{font-size:26px}
-  .hw-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hw-rail{display:none}
-  .hw-flow{gap:0}
+/* tablet and phone: vertical timeline, circle on the left, icon and text to its right */
+@media (max-width:1023px){
+  .hw{--art:112px;--gap:0px}
+  .hw-head{margin-bottom:56px}
+  .hw-steps{grid-template-columns:1fr;gap:48px;max-width:40rem;margin-inline:auto;padding-left:72px}
+  .hw-track,.hw-fill{display:none}
+  .hw-step{align-items:flex-start;text-align:left}
+  .hw-art{margin:0;justify-items:start}
+  .hw-text{margin-top:12px;max-width:none}
+  .hw-node{position:absolute;left:-72px;top:calc(var(--art) / 2 - var(--node) / 2)}
+  /* a segment from this circle down to the next one */
+  .hw-step:not(:last-child)::before,.hw-step:not(:last-child)::after{content:"";position:absolute;left:calc(-72px + var(--node) / 2 - 1px);top:calc(var(--art) / 2);width:2px;height:calc(100% + 48px)}
+  .hw-step:not(:last-child)::before{background:var(--pale)}
+  .hw-step:not(:last-child)::after{background:var(--plum);transform-origin:top}
 }
-/* phone */
-@media (max-width:809px){
-  .hw-stage{padding:72px 20px;border-radius:32px}
-  .hw-h{font-size:34px}
-  .hw-sub{font-size:16px}
+@media (max-width:600px){
+  .hw{--art:96px;--node:40px}
+  .hw-steps{padding-left:60px;gap:40px}
+  .hw-node{left:-60px}
+  .hw-step:not(:last-child)::before,.hw-step:not(:last-child)::after{left:calc(-60px + var(--node) / 2 - 1px);height:calc(100% + 40px)}
   .hw-title{font-size:22px}
-  .hw-steps{grid-template-columns:1fr}
+  .hw-text p{font-size:17px}
 }
 
 /* motion */
 @media (prefers-reduced-motion:no-preference){
-  .js .hw-head:not(.is-in) .hw-l1,.js .hw-head:not(.is-in) .hw-l2,.js .hw-head:not(.is-in) .hw-sub{opacity:0;transform:translateY(28px)}
-  .hw-l1,.hw-l2,.hw-sub{transition:opacity .8s var(--hw-ease),transform .8s var(--hw-ease)}
-  .hw-l2{transition-delay:.12s}
-  .hw-sub{transition-delay:.24s}
+  .js .hw-head:not(.is-in) .hw-h,.js .hw-head:not(.is-in) .hw-sub{opacity:0;transform:translateY(24px)}
+  .hw-h,.hw-sub{transition:opacity .8s var(--hw-ease),transform .8s var(--hw-ease)}
+  .hw-sub{transition-delay:.12s}
 
-  .js .hw-flow:not(.is-in) .hw-fill{transform:scaleX(0)}
-  .js .hw-flow:not(.is-in) .hw-rail b{transform:scale(0);opacity:0}
-  .hw-fill{transition:transform 1.6s cubic-bezier(.45,0,.25,1) .2s}
-  /* the line spans node 0 to node 3 in 1.6s, so node i lights at 0.2s + i x 0.53s */
-  .hw-rail b{transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .2s;transition-delay:calc(.2s + var(--i) * .53s)}
-  .hw-flow.is-in .hw-rail b{animation:hw-ping .9s ease-out both;animation-delay:calc(.25s + var(--i) * .53s)}
+  /* resting state before a step plays: white circle, pale ring, plum number */
+  .js .hw-step:not(.is-in) .hw-node::before{transform:scale(0)}
+  .js .hw-step:not(.is-in) .hw-node b{color:var(--plum)}
+  .js .hw-step:not(.is-in) .hw-art img{opacity:0;transform:translateY(26px) scale(.94)}
+  .js .hw-step:not(.is-in) .hw-text{opacity:0;transform:translateY(14px)}
+  .hw-node::before{transition:transform .45s cubic-bezier(.3,1.5,.5,1);transition-delay:var(--d,0s)}
+  .hw-node b{transition:color .2s;transition-delay:calc(var(--d,0s) + .1s)}
+  .hw-art img{transition:opacity .7s var(--hw-ease),transform .7s var(--hw-ease);transition-delay:calc(var(--d,0s) - .1s)}
+  .hw-text{transition:opacity .7s var(--hw-ease),transform .7s var(--hw-ease);transition-delay:calc(var(--d,0s) + .1s)}
+  .hw-step.is-in .hw-node{animation:hw-ping .9s ease-out both;animation-delay:var(--d,0s)}
+  .hw-step.is-in .hw-art picture{animation:hw-float 2.2s ease-in-out 2 alternate both;animation-delay:calc(var(--d,0s) + .8s)}
+  .hw-step.is-in:hover .hw-art img{transition-delay:0s}
 
-  .js .hw-card:not(.is-in){opacity:0;transform:translateY(32px)}
-  .js .hw-card:not(.is-in) .hw-art img{opacity:0;transform:translateY(18px) scale(.94)}
-  .hw-card{transition:opacity .7s var(--hw-ease),transform .7s var(--hw-ease),border-color .3s,background-color .3s;transition-delay:var(--d,0s)}
-  .hw-art img{transition:opacity .8s var(--hw-ease),transform .8s var(--hw-ease);transition-delay:calc(var(--d,0s) + .15s)}
-  .hw-card.is-in .hw-art picture{animation:hw-float 2.2s ease-in-out 2 alternate both;animation-delay:calc(var(--d,0s) + 1s)}
-  .hw-card.is-in:hover{transition-delay:0s}
-  .hw-card.is-in:hover .hw-art img{transition-delay:0s}
+  .js .hw-steps:not(.is-in) .hw-fill{transform:scaleX(0)}
+  .hw-fill{transition:transform 1.8s cubic-bezier(.45,0,.25,1) .2s}
 
-  @keyframes hw-ping{0%{box-shadow:0 0 0 0 rgba(209,207,255,.55)}100%{box-shadow:0 0 0 14px rgba(209,207,255,0),0 0 0 5px rgba(209,207,255,.12)}}
+  @media (max-width:1023px){
+    .js .hw-step:not(.drawn)::after{transform:scaleY(0)}
+    .hw-step::after{transition:transform .9s cubic-bezier(.45,0,.25,1) .35s}
+  }
+
+  @keyframes hw-ping{0%{box-shadow:inset 0 0 0 2px var(--pale),0 0 0 0 rgba(151,143,255,.55)}100%{box-shadow:inset 0 0 0 2px var(--pale),0 0 0 16px rgba(151,143,255,0)}}
   @keyframes hw-float{from{transform:translateY(0)}to{transform:translateY(-8px)}}
 }
