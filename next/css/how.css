@@ -1,0 +1,108 @@
+/* How we take it from here. Timeline layout in the new palette.
+   Centered plum headline and subhead, four isometric icons sitting on numbered circles joined by one line.
+   Plum #4C205F carries the line, circles and headline. Pale #D1CFFF is the resting track and rings,
+   lavender #978FFF only appears as the glow when a circle lights. Graphik. No green.
+   Motion (js/how.js adds .is-in): the line draws with a dot riding its tip, each circle lights as the line reaches it, its icon rises and
+   settles with a short float (under 5s, no loop), its text fades up. Reduced motion shows the final state.
+   Desktop (1024px and up): horizontal line. Below: a vertical timeline down the left, one step per row. */
+
+.hw{
+  --plum:#4C205F;--lav:#978FFF;--pale:#D1CFFF;--ink2:#252328;
+  --hw-ease:cubic-bezier(.2,.7,.2,1);
+  --art:clamp(132px,11vw,168px);--gap:28px;--node:44px;
+  background:var(--grey-1,#F4F4F4);padding-block:var(--pad,120px);font-family:Graphik,system-ui,sans-serif;color:var(--ink2)
+}
+.hw-head{max-width:58rem;margin:0 auto 72px;text-align:center}
+.hw-h{font-size:clamp(36px,5vw,72px);line-height:1.04;font-weight:700;letter-spacing:-.035em;color:var(--plum);text-wrap:balance}
+.hw-sub{margin-top:22px;font-size:clamp(17px,1.5vw,21px);line-height:1.55;color:var(--ink2);text-wrap:balance}
+
+.hw-steps{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.hw-step{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.hw-art{width:var(--art);height:var(--art);margin-bottom:var(--gap);display:grid;place-items:center}
+.hw-art picture{display:block;width:100%;height:100%}
+.hw-art img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .4s var(--hw-ease)}
+
+/* the travelling dot: rides the tip of the plum line and docks behind the last circle */
+.hw-dot,.hw-vdot{position:absolute;z-index:1;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--plum);box-shadow:0 0 0 5px rgba(151,143,255,.28);pointer-events:none;opacity:0}
+.hw-dot{top:calc(var(--art) + var(--gap) + var(--node) / 2);left:calc((100% - 96px) / 8)}
+.hw-vdot{display:none}
+
+/* the line: from the first circle's centre to the last, behind the circles */
+.hw-track,.hw-fill{position:absolute;z-index:0;height:2px;margin-top:-1px;top:calc(var(--art) + var(--gap) + var(--node) / 2);left:calc((100% - 96px) / 8);right:calc((100% - 96px) / 8)}
+.hw-track{background:var(--pale)}
+.hw-fill{background:var(--plum);transform-origin:left}
+
+.hw-node{position:relative;z-index:2;display:grid;place-items:center;width:var(--node);height:var(--node);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--pale);flex:none}
+.hw-node::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--plum)}
+.hw-node b{position:relative;font-size:17px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+
+.hw-text{margin-top:26px;max-width:22em}
+.hw-title{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--ink2);transition:color .2s}
+.hw-text p{margin-top:10px;font-size:18px;line-height:1.55;color:var(--ink2);text-wrap:pretty}
+
+@media (hover:hover) and (pointer:fine){
+  .hw-step:hover .hw-art img{transform:translateY(-8px) scale(1.04)}
+  .hw-step:hover .hw-title{color:var(--plum)}
+}
+
+/* tablet and phone: vertical timeline, circle on the left, icon and text to its right */
+@media (max-width:1023px){
+  .hw{--art:112px;--gap:0px}
+  .hw-head{margin-bottom:56px}
+  .hw-steps{grid-template-columns:1fr;gap:48px;max-width:40rem;margin-inline:auto;padding-left:72px}
+  .hw-track,.hw-fill{display:none}
+  .hw-step{align-items:flex-start;text-align:left}
+  .hw-art{margin:0;justify-items:start}
+  .hw-text{margin-top:12px;max-width:none}
+  .hw-node{position:absolute;left:-72px;top:calc(var(--art) / 2 - var(--node) / 2)}
+  /* a segment from this circle down to the next one */
+  .hw-step:not(:last-child)::before,.hw-step:not(:last-child)::after{content:"";position:absolute;left:calc(-72px + var(--node) / 2 - 1px);top:calc(var(--art) / 2);width:2px;height:calc(100% + 48px)}
+  .hw-step:not(:last-child)::before{background:var(--pale)}
+  .hw-step:not(:last-child)::after{background:var(--plum);transform-origin:top}
+  .hw-dot{display:none}
+  .hw-step:not(:last-child) .hw-vdot{display:block;left:calc(-72px + var(--node) / 2);top:calc(var(--art) / 2)}
+}
+@media (max-width:600px){
+  .hw{--art:96px;--node:40px}
+  .hw-steps{padding-left:60px;gap:40px}
+  .hw-node{left:-60px}
+  .hw-step:not(:last-child) .hw-vdot{left:calc(-60px + var(--node) / 2)}
+  .hw-step:not(:last-child)::before,.hw-step:not(:last-child)::after{left:calc(-60px + var(--node) / 2 - 1px);height:calc(100% + 40px)}
+  .hw-title{font-size:22px}
+  .hw-text p{font-size:17px}
+}
+
+/* motion */
+@media (prefers-reduced-motion:no-preference){
+  .js .hw-head:not(.is-in) .hw-h,.js .hw-head:not(.is-in) .hw-sub{opacity:0;transform:translateY(24px)}
+  .hw-h,.hw-sub{transition:opacity .8s var(--hw-ease),transform .8s var(--hw-ease)}
+  .hw-sub{transition-delay:.12s}
+
+  /* resting state before a step plays: white circle, pale ring, plum number */
+  .js .hw-step:not(.is-in) .hw-node::before{transform:scale(0)}
+  .js .hw-step:not(.is-in) .hw-node b{color:var(--plum)}
+  .js .hw-step:not(.is-in) .hw-art img{opacity:0;transform:translateY(26px) scale(.94)}
+  .js .hw-step:not(.is-in) .hw-text{opacity:0;transform:translateY(14px)}
+  .hw-node::before{transition:transform .45s cubic-bezier(.3,1.5,.5,1);transition-delay:var(--d,0s)}
+  .hw-node b{transition:color .2s;transition-delay:calc(var(--d,0s) + .1s)}
+  .hw-art img{transition:opacity .7s var(--hw-ease),transform .7s var(--hw-ease);transition-delay:calc(var(--d,0s) - .1s)}
+  .hw-text{transition:opacity .7s var(--hw-ease),transform .7s var(--hw-ease);transition-delay:calc(var(--d,0s) + .1s)}
+  .hw-step.is-in .hw-node{animation:hw-ping .9s ease-out both;animation-delay:var(--d,0s)}
+  .hw-step.is-in .hw-art picture{animation:hw-float 2.2s ease-in-out 2 alternate both;animation-delay:calc(var(--d,0s) + .8s)}
+  .hw-step.is-in:hover .hw-art img{transition-delay:0s}
+
+  .js .hw-steps:not(.is-in) .hw-fill{transform:scaleX(0)}
+  .hw-fill{transition:transform 1.8s linear .2s}
+  .hw-steps.is-in .hw-dot{animation:hw-ride 1.8s linear .2s both}
+  @keyframes hw-ride{0%{left:calc((100% - 96px) / 8);opacity:0}6%{opacity:1}94%{opacity:1}100%{left:calc(100% - (100% - 96px) / 8);opacity:0}}
+
+  @media (max-width:1023px){
+    .js .hw-step:not(.drawn)::after{transform:scaleY(0)}
+    .hw-step::after{transition:transform 1s linear .35s}
+    .hw-step.drawn .hw-vdot{animation:hw-vride 1s linear .35s both}
+    @keyframes hw-vride{0%{transform:translateY(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateY(var(--seg,200px));opacity:0}}
+  }
+
+  @keyframes hw-ping{0%{box-shadow:inset 0 0 0 2px var(--pale),0 0 0 0 rgba(151,143,255,.55)}100%{box-shadow:inset 0 0 0 2px var(--pale),0 0 0 16px rgba(151,143,255,0)}}
+  @keyframes hw-float{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+}
