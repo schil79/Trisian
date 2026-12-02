@@ -2,7 +2,7 @@
    Centered plum headline and subhead, four isometric icons sitting on numbered circles joined by one line.
    Plum #4C205F carries the line, circles and headline. Pale #D1CFFF is the resting track and rings,
    lavender #978FFF only appears as the glow when a circle lights. Graphik. No green.
-   Motion (js/how.js adds .is-in): the line draws, each circle lights as the line reaches it, its icon rises and
+   Motion (js/how.js adds .is-in): the line draws with a dot riding its tip, each circle lights as the line reaches it, its icon rises and
    settles with a short float (under 5s, no loop), its text fades up. Reduced motion shows the final state.
    Desktop (1024px and up): horizontal line. Below: a vertical timeline down the left, one step per row. */
 
@@ -22,12 +22,17 @@
 .hw-art picture{display:block;width:100%;height:100%}
 .hw-art img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .4s var(--hw-ease)}
 
+/* the travelling dot: rides the tip of the plum line and docks behind the last circle */
+.hw-dot,.hw-vdot{position:absolute;z-index:1;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--plum);box-shadow:0 0 0 5px rgba(151,143,255,.28);pointer-events:none;opacity:0}
+.hw-dot{top:calc(var(--art) + var(--gap) + var(--node) / 2);left:calc((100% - 96px) / 8)}
+.hw-vdot{display:none}
+
 /* the line: from the first circle's centre to the last, behind the circles */
 .hw-track,.hw-fill{position:absolute;z-index:0;height:2px;margin-top:-1px;top:calc(var(--art) + var(--gap) + var(--node) / 2);left:calc((100% - 96px) / 8);right:calc((100% - 96px) / 8)}
 .hw-track{background:var(--pale)}
 .hw-fill{background:var(--plum);transform-origin:left}
 
-.hw-node{position:relative;z-index:1;display:grid;place-items:center;width:var(--node);height:var(--node);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--pale);flex:none}
+.hw-node{position:relative;z-index:2;display:grid;place-items:center;width:var(--node);height:var(--node);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--pale);flex:none}
 .hw-node::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--plum)}
 .hw-node b{position:relative;font-size:17px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 
@@ -54,11 +59,14 @@
   .hw-step:not(:last-child)::before,.hw-step:not(:last-child)::after{content:"";position:absolute;left:calc(-72px + var(--node) / 2 - 1px);top:calc(var(--art) / 2);width:2px;height:calc(100% + 48px)}
   .hw-step:not(:last-child)::before{background:var(--pale)}
   .hw-step:not(:last-child)::after{background:var(--plum);transform-origin:top}
+  .hw-dot{display:none}
+  .hw-step:not(:last-child) .hw-vdot{display:block;left:calc(-72px + var(--node) / 2);top:calc(var(--art) / 2)}
 }
 @media (max-width:600px){
   .hw{--art:96px;--node:40px}
   .hw-steps{padding-left:60px;gap:40px}
   .hw-node{left:-60px}
+  .hw-step:not(:last-child) .hw-vdot{left:calc(-60px + var(--node) / 2)}
   .hw-step:not(:last-child)::before,.hw-step:not(:last-child)::after{left:calc(-60px + var(--node) / 2 - 1px);height:calc(100% + 40px)}
   .hw-title{font-size:22px}
   .hw-text p{font-size:17px}
@@ -84,11 +92,15 @@
   .hw-step.is-in:hover .hw-art img{transition-delay:0s}
 
   .js .hw-steps:not(.is-in) .hw-fill{transform:scaleX(0)}
-  .hw-fill{transition:transform 1.8s cubic-bezier(.45,0,.25,1) .2s}
+  .hw-fill{transition:transform 1.8s linear .2s}
+  .hw-steps.is-in .hw-dot{animation:hw-ride 1.8s linear .2s both}
+  @keyframes hw-ride{0%{left:calc((100% - 96px) / 8);opacity:0}6%{opacity:1}94%{opacity:1}100%{left:calc(100% - (100% - 96px) / 8);opacity:0}}
 
   @media (max-width:1023px){
     .js .hw-step:not(.drawn)::after{transform:scaleY(0)}
-    .hw-step::after{transition:transform .9s cubic-bezier(.45,0,.25,1) .35s}
+    .hw-step::after{transition:transform 1s linear .35s}
+    .hw-step.drawn .hw-vdot{animation:hw-vride 1s linear .35s both}
+    @keyframes hw-vride{0%{transform:translateY(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateY(var(--seg,200px));opacity:0}}
   }
 
   @keyframes hw-ping{0%{box-shadow:inset 0 0 0 2px var(--pale),0 0 0 0 rgba(151,143,255,.55)}100%{box-shadow:inset 0 0 0 2px var(--pale),0 0 0 16px rgba(151,143,255,0)}}

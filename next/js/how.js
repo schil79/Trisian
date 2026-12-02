@@ -21,6 +21,9 @@
     steps.forEach((s, i) => s.style.setProperty('--d', (0.2 + i * 0.6).toFixed(2) + 's'));
     once([list], () => { list.classList.add('is-in'); steps.forEach(s => s.classList.add('is-in', 'drawn')); }, { threshold: 0.3 });
   } else {
+    // each vertical dot travels from its circle to the next one
+    const seg = () => steps.forEach((s, i) => { const n = steps[i + 1]; if (n) s.style.setProperty('--seg', (n.offsetTop - s.offsetTop) + 'px'); });
+    seg(); addEventListener('resize', seg); if (document.fonts) document.fonts.ready.then(seg);
     list.classList.add('is-in');
     once(steps, s => { s.classList.add('is-in'); requestAnimationFrame(() => s.classList.add('drawn')); }, { threshold: 0.35, rootMargin: '0px 0px -10% 0px' });
   }
