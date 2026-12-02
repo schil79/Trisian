@@ -91,20 +91,22 @@ export function HowSteps(props) {
     const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2
     const dotOp = p <= 0 || p >= 1 ? 0 : 1
     const fillStyle = st ? { transform: `scaleY(${ease})` } : { transform: `scaleX(${ease})` }
-    const dotStyle = { opacity: dotOp, left: `calc(12.5% + ${ease} * 75%)` }
+    const dotStyle = st
+        ? { opacity: dotOp, top: `calc(var(--ih) / 2 + ${ease} * (100% - var(--ih) / 2 - 60px))` }
+        : { opacity: dotOp, left: `calc(12.5% + ${ease} * 75%)` }
     return (
         <div ref={ref} className={"ths" + (st ? " st" : "")}>
             <style>{CSS}</style>
             <ol>
                 <i className="trk" aria-hidden="true" />
                 <i className="fil" aria-hidden="true" style={fillStyle} />
-                {!st && <i className="dot" aria-hidden="true" style={dotStyle} />}
+                <i className="dot" aria-hidden="true" style={dotStyle} />
                 {STEPS.map((s, k) => (
                     <li key={s.t}>
                         <div className="ic" aria-hidden="true">
                             {imgs[k] && imgs[k].src ? <img src={imgs[k].src} srcSet={imgs[k].srcSet} alt="" loading="lazy" /> : null}
                         </div>
-                        <span className={"nd" + (ease >= k / 3 - 0.001 ? " on" : "")} aria-hidden="true"><b>{k + 1}</b></span>
+                        <span className={"nd" + (p > 0 && ease >= k / 3 - 0.001 ? " on" : "")} aria-hidden="true"><b>{k + 1}</b></span>
                         <div className="tx">
                             <h3><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{k + 1}. </span>{s.t}</h3>
                             <p>{s.b}</p>
